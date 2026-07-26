@@ -9,6 +9,9 @@
       "include": "#template-holes"
     },
     {
+      "include": "#union-continuation"
+    },
+    {
       "include": "#function-definition"
     },
     {
@@ -105,8 +108,26 @@
         }
       ]
     },
+    "union-continuation": {
+      "comment": "A leading-pipe union member on its own line (`  | Foo`). The type-definition rule closes at the end of each such line, so later members land back at the top level; anchoring to the whole line keeps this from firing on bitwise-or expressions.",
+      "match": "^\\s*(\\|)\\s*([A-Z][a-zA-Z0-9_]*)\\s*$",
+      "captures": {
+        "1": {
+          "name": "keyword.operator.type.union.agency"
+        },
+        "2": {
+          "name": "entity.name.type.agency"
+        }
+      }
+    },
     "comments": {
       "patterns": [
+        {
+          "comment": "Doc comment: /** ... */ (must precede the plain block rule)",
+          "name": "comment.block.documentation.agency",
+          "begin": "/\\*\\*(?!/)",
+          "end": "\\*/"
+        },
         {
           "name": "comment.block.agency",
           "begin": "/\\*",
@@ -444,6 +465,9 @@
     "expression": {
       "patterns": [
         {
+          "include": "#comments"
+        },
+        {
           "include": "#template-holes"
         },
         {
@@ -519,16 +543,45 @@
           "name": "keyword.operator.assignment.agency"
         }
       },
-      "end": "(?<=})|(?=;)|$",
+      "comment": "Ends at the closing brace of a record, at a `;`, or at end of line — but a line whose last non-space character is a continuation token (=, |, &, <, ,) keeps the type open so multi-line unions stay highlighted.",
+      "end": "(?<=})|(?=;)|(?<=[^=|&<,\\s])\\s*$",
       "patterns": [
         {
+          "include": "#type-expression"
+        }
+      ]
+    },
+    "type-expression": {
+      "comment": "Anything that can appear on the right-hand side of a type definition: records, unions, arrays, literal types, type references.",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#template-holes"
+        },
+        {
           "include": "#type-body"
+        },
+        {
+          "include": "#triple-strings"
         },
         {
           "include": "#strings"
         },
         {
+          "include": "#numbers"
+        },
+        {
+          "comment": "Builtin scalar types and literal keywords",
+          "include": "#keywords"
+        },
+        {
           "include": "#operators"
+        },
+        {
+          "name": "entity.name.type.agency",
+          "match": "\\b[A-Z][a-zA-Z0-9_]*\\b"
         }
       ]
     },
@@ -539,6 +592,9 @@
           "begin": "\\{",
           "end": "\\}",
           "patterns": [
+            {
+              "include": "#comments"
+            },
             {
               "include": "#template-holes"
             },
@@ -556,6 +612,15 @@
                   "name": "punctuation.separator.colon.agency"
                 }
               }
+            },
+            {
+              "include": "#triple-strings"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#numbers"
             },
             {
               "include": "#keywords"
